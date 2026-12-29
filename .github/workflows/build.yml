@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-24.04
     container: rust:1.99.1-trixie
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: scripts/debian-deps.sh test
@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-24.04
     container: rust:1.99.1-bookworm
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: scripts/debian-deps.sh arm
