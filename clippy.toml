@@ -1,0 +1,6 @@
+too-many-lines-threshold = 80
+cognitive-complexity-threshold = 15
+stack-size-threshold = 16384
+array-size-threshold = 4096
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true

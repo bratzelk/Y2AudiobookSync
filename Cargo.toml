@@ -1,0 +1,70 @@
+[package]
+name = "audiobookshelf"
+version = "0.5.0-beta.3"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+repository = "https://github.com/bratzelk/Y2Audiobookshelf"
+description = "Browse and queue offline Audiobookshelf downloads on Y2Linux"
+license.workspace = true
+
+[dependencies]
+reborn-platform = { path = "crates/reborn-platform" }
+reborn-core = { path = "crates/reborn-core" }
+reborn-ui = { path = "crates/reborn-ui" }
+reborn-graphics = { path = "crates/reborn-graphics" }
+reborn-observability = { path = "crates/reborn-observability" }
+reborn-media = { path = "crates/reborn-media", default-features = false }
+rustix = { version = "=1.1.7", features = ["fs"] }
+serde_json.workspace = true
+
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+default-members = ["."]
+
+[workspace.package]
+version = "1.0.0-beta.9.3.48"
+edition = "2021"
+rust-version = "1.99"
+license = "MIT"
+
+[workspace.dependencies]
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = "=1.0.157"
+libc = "=0.2.192"
+cc = "=1.2.41"
+pkg-config = "=0.3.32"
+dbus = "=0.9.9"
+flate2 = { version = "=1.1.5", default-features = false, features = ["rust_backend"] }
+tar = "=0.4.47"
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"
+panic = "unwind"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+# Apply the additional restrictions to the standalone client.
+[lints.clippy]
+pedantic = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+let_underscore_must_use = "deny"
+redundant_clone = "deny"
+cognitive_complexity = "deny"
+undocumented_unsafe_blocks = "deny"
+allow_attributes = "deny"
+large_stack_arrays = "deny"
+large_stack_frames = "deny"
+large_futures = "deny"

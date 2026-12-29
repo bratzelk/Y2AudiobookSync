@@ -1,0 +1,60 @@
+name: Test and package
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    container: rust:1.99.1-trixie
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: scripts/debian-deps.sh test
+      - run: scripts/install-lint-tools.sh
+      - name: Lint workspace and check dependencies
+        run: scripts/lint.sh
+      - run: scripts/test.sh
+
+  package:
+    runs-on: ubuntu-24.04
+    container: rust:1.99.1-bookworm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: scripts/debian-deps.sh arm
+      - run: scripts/build-arm.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: y2-audiobookshelf
+          path: out/Audiobookshelf-*-Y2.zip
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'release'
+    needs: [test, package]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: y2-audiobookshelf
+      - name: Attach the matching player ZIP to the published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-beta\.[1-9][0-9]*)?$ ]]
+          file="Audiobookshelf-${TAG#v}-Y2.zip"
+          test -f "$file"
+          gh release upload "$TAG" "$file" --repo "$GITHUB_REPOSITORY"
