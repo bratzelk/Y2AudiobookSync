@@ -7,7 +7,7 @@ import sys
 
 store = Path("store")
 manifest = json.loads((store / "manifest.json").read_text())
-if (manifest["id"] != "audiobookshelf-sync" or manifest["api"] != 3 or
+if (manifest["id"] != "audiobook-sync" or manifest["api"] != 3 or
         manifest["permissions"] != ["network", "music"] or manifest["role"] != "app"):
     sys.exit("Unexpected store identity, API or permissions")
 

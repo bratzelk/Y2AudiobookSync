@@ -29,7 +29,7 @@ char *y2_asset(const char *name, size_t *size) {
 
 int main(int argc, char **argv) {
     assert(argc == 2);
-    Pair pair = {0};
+    Pair pair = {.key_only = !strcmp(argv[1], "key")};
     pthread_t thread;
     assert(pthread_create(&thread, NULL, serve_phone, &pair) == 0);
     while (!atomic_load(&pair.ready) && !atomic_load(&pair.done))

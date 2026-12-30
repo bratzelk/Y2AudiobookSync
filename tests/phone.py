@@ -26,6 +26,7 @@ for mode in ("password", "key", "limit", "cancel", "expire"):
             if data is None:
                 assert b"Connect your player" in content
                 assert b"15 minutes" in content
+                assert (b"password-server" in content) == (mode != "key")
                 assert pin.encode() not in content
             return result.status
 

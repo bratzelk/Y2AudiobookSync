@@ -1,16 +1,23 @@
-# Audiobookshelf Sync submission
+# Audiobook Sync submission
 
 Use the [submission guide](https://schulzcode.github.io/Y2Reborn/apps/submit.html)
 and [store rules](https://github.com/SchulzCode/Y2Reborn/blob/main/docs/APP-STORE.md).
 Submit the [store folder](../store/) containing the C application and its bundled source.
 See the [licence notes](SOURCES.md).
 
-## Device test before submission
+## Device checks for review
 
-Test **1.0.0-beta.5**. Record the Y2Linux and Reborn versions, build version, storage tested and any failures.
+Test **1.0.0-beta.6**. Record the Y2Linux and Reborn versions, build version, storage tested and any failures.
 Keep server addresses, credentials and real library data out of public screenshots and logs.
 
-- [ ] Install **Audiobookshelf Sync** on Beta 10.1 or later. Check the two permission prompts.
+- [ ] Install **Audiobook Sync** on Beta 10.1 or later. Check the two permission prompts.
+- [ ] Test both services separately. Verify BookOrbit API key sign-in, search, a
+      multipart manifest, an unknown size and cover art on a real server.
+- [ ] Confirm private HTTP defaults to Cancel. Approve it only on a trusted LAN.
+      Check that a public HTTP address is rejected.
+- [ ] Download an untagged M4B. Check the author in Reborn and try a duplicate title.
+- [ ] Download a long book with the screen dark. Interrupt Wi-Fi mid-part,
+      reconnect and retry. Check completed parts remain and no partial file is played.
 - [ ] Try an invalid login, then valid credentials. Check the secret stays masked.
       Reopen the app and confirm the account is remembered.
 - [ ] Pair over private Wi-Fi. Check the fingerprint and wrong-code response. Let the
@@ -38,29 +45,31 @@ Keep server addresses, credentials and real library data out of public screensho
       Confirm no files are silently redirected to internal storage.
 - [ ] Forget the account, check downloaded files remain, then test API key login.
 
-## Submission draft
+## Submission
 
-After the device test, publish the reviewed source and pin the exact tested revision in
-the [GitHub form](https://github.com/SchulzCode/Y2Reborn/issues/new?template=11-app.yml).
+Update [#371](https://github.com/SchulzCode/Y2Reborn/issues/371) with the SHA-1 mirror commit for [#372](https://github.com/SchulzCode/Y2Reborn/pull/372).
 Check that the folder is visible at that revision. The form and follow-up comments are public.
 
 | Field | Value |
 | --- | --- |
-| Title | App: Audiobookshelf Sync |
-| Repository | https://github.com/bratzelk/Y2Audiobookshelf |
-| Commit or tag | Replace with the published commit SHA tested on the player |
+| Title | App: Audiobook Sync |
+| Repository | https://github.com/bratzelk/Y2AudiobookSync-store |
+| Commit or tag | Use the published mirror commit for the exact build under review |
 | Folder | `store` |
 | Licence | MIT |
 
 ### What does it do, and why does it need its permissions?
 
-Audiobookshelf Sync browses and searches a personal Audiobookshelf library and downloads
+Audiobook Sync browses and searches a personal Audiobookshelf or BookOrbit library and downloads
 selected books for offline listening in Reborn. The owner selects internal storage or an SD card.
 Interrupted downloads can resume at file boundaries.
 
-**Network** connects to the owner’s configured Audiobookshelf HTTPS endpoint.
-It sends the username and password at login or an API key for authentication, session
-tokens for authenticated requests and renewal, and the library, item and file identifiers,
+**Network** connects to the owner’s configured server using HTTPS by default for hostnames.
+HTTP is available only for private IPv4 addresses after the player warns that the login
+will travel unencrypted and the owner explicitly agrees. Bare private IPs use this prompt.
+BookOrbit uses an API key and a POST request for library queries.
+Audiobookshelf uses an API key or username and password with rotating session tokens.
+The app sends the library, item and file identifiers,
 search text and pagination parameters needed to browse, fetch cover art and download. It stores tokens
 or an API key privately on the player and never saves the password. There is no telemetry.
 
@@ -72,16 +81,16 @@ There is no relay or external setup service. The player displays the certificate
 
 **Music** checks available space, lists the app’s own files and saves audio and covers in its own
 Audiobooks folder. It skips completed parts of the expected size and can replace a part
-of a different size. New MP3 copies receive book, author and track metadata plus
+of a different size. Known-size MP3 copies receive book, author and track metadata plus
 embedded cover artwork when available. The app leaves server files unchanged.
 It does not delete files or play audio.
 
 The app is MIT licensed. Bundled Mbed TLS source uses the Apache 2.0 option and Nayuki’s
 QR encoder is MIT licensed. Both licence notices ship with the app.
 
-### Before opening the issue
+### Updates
 
 Confirm the rights declaration personally. Submit source only. Keep the app ID
-`audiobookshelf-sync` for updates, increase the manifest version and use the same GitHub
-account. If automated review requests fixes, update the issue’s revision and comment
+`audiobook-sync` for updates, increase the manifest version and use the same GitHub
+account. If automated review requests fixes, edit the issue’s revision or comment
 `/check` after publishing the fix.

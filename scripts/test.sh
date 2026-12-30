@@ -6,12 +6,15 @@ cd "$(mktemp -d)"
 mkdir app
 cp -R /repo/store/*.[ch] /repo/store/manifest.json /repo/store/screenshots.txt /repo/store/LICENSE* \
     /repo/store/icon.png /repo/store/vendor /repo/store/assets app/
+gcc -std=gnu11 -I/sdk/c -Iapp -ffunction-sections -fdata-sections -Wl,--gc-sections \
+  /repo/tests/address.c app/server.c -o address
+./address
 python3 /sdk/y2app check app
 python3 /sdk/y2app sim app --shots pictures
 test -s pictures/1-home.png
 python3 /sdk/y2app pack app
 python3 -m zipfile -e app/build/*.zip installed
-cmp app/icon.png installed/Apps/audiobookshelf-sync/icon.png
+cmp app/icon.png installed/Apps/audiobook-sync/icon.png
 set -- app/build/*.tar.gz
 test "$(wc -c < "$1")" -le 8388608
 gcc -std=gnu11 -I/sdk/c -Iapp -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined \

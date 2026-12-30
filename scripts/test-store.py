@@ -74,6 +74,12 @@ class Server(BaseHTTPRequestHandler):
         self.wfile.write(data[:2] if truncate else data)
 
     def do_POST(self):
+        if self.path == "/api/v1/libraries/7/books":
+            assert self.headers.get("Authorization") == "Bearer a"
+            query = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            assert query["pagination"] == {"page": 0, "size": 50}
+            assert "m4b" in query["filter"]["rules"][0]["value"]
+            return self.send({"items": [{"id": 31, "title": "Test Book", "authors": ["Author"]}], "total": 1})
         if self.path == "/login" and json.loads(self.rfile.read(int(self.headers["Content-Length"]))) == {
                 "username": "a", "password": "b"}:
             self.send({"user": {"accessToken": "first", "refreshToken": "second"}})
@@ -86,6 +92,20 @@ class Server(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get("Authorization") not in ("Bearer a", "Bearer renewed"):
             return self.send({}, 401)
+        if self.path == "/api/v1/libraries":
+            return self.send([{"id": 7, "name": "Library"}])
+        if self.path == "/api/v1/audiobooks/31/manifest":
+            return self.send({"book": {"id": 31, "title": "Test Book", "authors": ["Author"]},
+                              "assets": [{"fileId": 9, "format": "m4b", "sizeBytes": None},
+                                         {"fileId": 11, "format": "mp3", "sizeBytes": len(frame)}]})
+        if self.path == "/api/v1/books/files/9/download":
+            hits.append("m4b")
+            return self.send(b"\x00\x00\x00\x18ftypM4B " + bytes(1024))
+        if self.path == "/api/v1/books/files/11/download":
+            hits.append("mp3")
+            return self.send(frame)
+        if self.path == "/api/v1/books/31/cover?medium=audio":
+            return self.send(cover)
         if self.path == "/api/libraries":
             return self.send({"libraries": [{"name": "Books", "mediaType": "book", "id": "lib"}]})
         if self.path == "/api/libraries/lib/search?q=a":
@@ -147,14 +167,14 @@ def run(script, card="", data="data", files="files"):
         Path(name).mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, Y2_SIM_SCRIPT="wait 300;" + script + "wait 600;end",
                Y2_SIM_CARD=card, Y2_SIM_SHOTS=str(root / "shots"),
-               Y2_PROGRAM_ID="audiobookshelf-sync", Y2_PROGRAM_DATA=str(root / data),
+               Y2_PROGRAM_ID="audiobook-sync", Y2_PROGRAM_DATA=str(root / data),
                Y2_SIM_PERMISSIONS="network music", Y2_SIM_FILES=str(root / files))
     # The player resolves y2_asset paths relative to the installed application.
     subprocess.run([program], cwd=root / "app", env=env, timeout=25, check=True)
 
 
 # Keep temporary pairing frames inside the disposable container, out of public previews.
-run("select;wheel 2;select;wait 1200;shot pairing;dark;wait 400;light;wait 300;"
+run("select;select;wheel 2;select;wait 1200;shot pairing;dark;wait 400;light;wait 300;"
     "shot awake;back;wait 300;shot cancelled;", data="pairing-data")
 pairing = Path("shots/pairing.ppm").read_bytes()
 assert pairing.count(b"\xff\xff\xff") > 8000, "Pairing QR was not displayed"
@@ -167,9 +187,14 @@ context.load_cert_chain("cert.pem", "key.pem")
 server.socket = context.wrap_socket(server.socket, server_side=True)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 address = type_text(f"127.0.0.1:{server.server_port}")
-sign_in = "select;select;" + address + type_text("a") + type_text("b") + "wait 500;"
+sign_in = "select;select;select;" + address + type_text("a") + type_text("b") + "wait 500;"
 choose = "wheel 1;select;wait 300;wheel 1;select;wait 300;wheel -1;"
 save = "select;wait 350;select;wait 350;wheel 1;select;wait 350;wheel 1;select;"
+# Cancel is the default. Private HTTP requires a deliberate second choice.
+run("select;select;wheel 1;select;" + type_text("192.168.1.20:13378") + type_text("a") +
+    "wait 300;shot warning;select;wait 300;shot declined;", data="http")
+assert Path("shots/warning.ppm").read_bytes() != Path("shots/declined.ppm").read_bytes()
+assert not Path("http/account-v2").exists()
 run(sign_in + choose + save)
 assert hits == ["refresh", 1, 2], hits
 assert verify_audio("files/sd") == 1
@@ -203,8 +228,8 @@ for folder, dest in [(source, "repaired"), ("repaired", "again"),
 next(Path("files/sd").rglob("cover.png")).rename("previous-cover.png")
 run(save.replace("wheel 1;select;", "select;" + type_text("a") + "wait 350;wheel 1;select;", 1))
 assert hits == ["refresh", 1, 2, 2, 2, "search"], hits
-run("select;wheel 1;select;" + address + type_text("a"), data="api")
-assert b"127.0.0.1" in Path("api/account-v1").read_bytes()
+run("select;select;wheel 1;select;" + address + type_text("a"), data="api")
+assert b"127.0.0.1" in Path("api/account-v2").read_bytes()
 assert next(Path("files/sd").rglob("cover.png")).read_bytes() == cover
 concurrent = True
 # Different part sizes make a part-count percentage fail the progress bar check.
@@ -225,7 +250,19 @@ assert verify_audio(next(Path("parallel").rglob("Test Book"))) == 2
 assert len(list(Path("parallel").rglob("*.mp3"))) == 3
 assert len(list(Path("parallel").rglob("cover.png"))) == 1
 run("wheel 4;select;wheel 1;select;", data="api")
-assert not any(Path("api/account-v1").read_bytes())
+assert not any(Path("api/account-v2").read_bytes())
+assert next(Path("files/sd").rglob("Test Book")).parent.name == "Author"
+hits.clear()
+orbit = "select;wheel 1;select;select;" + address + type_text("a") + "wait 500;"
+run(orbit + choose + save + "dark;wait 1100;light;", data="orbit")
+assert hits == ["m4b", "mp3"], hits
+assert b"bookorbit" in Path("orbit/account-v2").read_bytes()
+collision = next(Path("files/sd").rglob("*.m4b")).parent
+assert collision.parent.name == "Author" and collision.name.startswith("Test Book (")
+assert (collision / "cover.png").read_bytes() == cover
+assert str(ID3(collision / "0000000002.mp3")["TPE1"]) == "Author"
+run(save, data="orbit")
+assert hits == ["m4b", "mp3"], hits
 png = runpy.run_path("/sdk/y2app")["png"]
 for name in ("details", "list", "queue"):
     raw = Path("shots", name + ".ppm").read_bytes()

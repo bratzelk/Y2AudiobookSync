@@ -1,4 +1,4 @@
-"""Repair one Y2 Audiobookshelf Sync book offline. Never writes to the source folder."""
+"""Repair one Y2 Audiobook Sync book offline. Never writes to the source folder."""
 import argparse
 import hashlib
 import io

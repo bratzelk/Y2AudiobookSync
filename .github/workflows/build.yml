@@ -28,8 +28,8 @@ jobs:
         run: Y2_SDK="$PWD/.y2linux/sdk" scripts/store-docker.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: y2-audiobookshelf
-          path: out/store/audiobookshelf-sync-*.zip
+          name: y2-audiobook-sync
+          path: out/store/audiobook-sync-*.zip
           if-no-files-found: error
 
   release:
@@ -41,13 +41,13 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: y2-audiobookshelf
+          name: y2-audiobook-sync
       - name: Attach the matching player ZIP to the published release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-beta\.[1-9][0-9]*)?$ ]]
-          file="audiobookshelf-sync-${TAG#v}.zip"
+          file="audiobook-sync-${TAG#v}.zip"
           test -f "$file"
           gh release upload "$TAG" "$file" --repo "$GITHUB_REPOSITORY"
