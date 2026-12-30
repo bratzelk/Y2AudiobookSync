@@ -1,171 +1,205 @@
-# Y2Audiobookshelf — 0.5 Beta
+<img src="store/icon.png" width="96" height="96" alt="">
 
-A native Audiobookshelf client for the Y2 digital audio player running Y2Linux.
+# Audiobookshelf Sync
 
-Queue several books, keep browsing while they download and listen offline in Reborn.
-The interface uses Reborn’s keyboard, cover art and click-wheel controls.
+Browse your Audiobookshelf server, queue books and listen offline in Reborn on the Y2. Sign in on
+the player or use a phone on the same Wi-Fi. Browse and search while books download to internal
+storage or an SD card.
 
-[Download from GitHub Releases](https://github.com/bratzelk/Y2Audiobookshelf/releases) · [Install](#install-on-your-y2) · [Sign in](#sign-in) · [Build from source](#build-and-test)
+**1.0.0-beta.5** · [Releases](https://github.com/bratzelk/Y2Audiobookshelf/releases) ·
+[Install](#install-on-the-y2) · [Phone setup](#connect-with-a-phone) ·
+[Build and test](#build-and-test) · [Store submission](docs/STORE.md)
 
-## Screenshots
+| Browse | Book details | Download queue |
+| --- | --- | --- |
+| ![Book list with cover and fallback](docs/store/list.png) | ![Book and destination](docs/store/details.png) | ![Downloading and waiting books](docs/store/queue.png) |
 
-| Sign-in options | Phone setup |
-| --- | --- |
-| ![Choose phone setup, username and password, or an API key](docs/sign-in.png) | ![Player showing the pairing QR code, certificate fingerprint and one-time code](docs/phone.png) |
+These simulator previews use synthetic books. The [C app](store/) is the only maintained version.
+Check Reborn before downloading titles you already have.
 
-These are app previews with sample data. **Scan the code on your own player.** The example above will not pair your device.
+## Install on the Y2
 
-![Book details, browsing and download queue with sample data](docs/queue.png)
+You need **Y2Linux Beta 10.1 or later**, Reborn, Wi-Fi and an Audiobookshelf account with
+download access on an HTTPS server. This beta is awaiting device testing before submission.
 
-## Install on your Y2
+1. Get `audiobookshelf-sync-1.0.0-beta.5.zip` from the matching release’s **Assets** if
+   published, or [build it locally](#build-and-test). The GitHub source archives are for developers.
+2. Extract the ZIP. Copy the entire **Apps/audiobookshelf-sync** folder into **Apps** on
+   internal storage or the SD card. Check for `Apps/audiobookshelf-sync/manifest.json`
+   alongside the executable, `icon.png`, licences and `assets/setup.txt`.
+   - **Wi-Fi Share** — Open the player’s share address in your browser, enter the code
+     on the Y2 and open **Apps** on the chosen storage. Use **Upload a folder** to send
+     the extracted `audiobookshelf-sync` folder. Verify all seven files, including
+     `setup.txt` inside `assets`, then stop sharing. If the folder upload leaves
+     **Apps** empty, create `audiobookshelf-sync`, upload the six top-level files,
+     then create `assets` inside it and upload `setup.txt` there.
+   - **USB** — Copy the folder, eject the player and disconnect the cable.
+3. On Home, hold **Back** to open the app drawer.
+   Choose **Audiobookshelf Sync → Install**. A manual installation notice is expected.
+   Check the requested permissions are **network** and **music**.
+4. Open the app. Choose **Save books to**, check free space and select your destination.
+   The player remembers this choice. You can change it when downloads have stopped.
 
-You’ll need [Y2Linux Beta 9.3.80 or later](https://github.com/SchulzCode/Y2Linux/blob/main/docs/APPS.md),
-Reborn, Wi-Fi and an Audiobookshelf account on an HTTPS server.
+| Home | Sign in | Storage |
+| --- | --- | --- |
+| ![Home](docs/store/1-home.png) | ![Sign-in methods](docs/store/2-sign-in.png) | ![Available space in the simulator](docs/store/3-storage.png) |
 
-**Only install a build you trust.** This [program interface 2](https://github.com/SchulzCode/Y2Linux/blob/main/docs/developer/PROGRAMS.md)
-app runs as root. Saving books to shared storage requires write access. Full access lets the app change any file on the player.
+## Connect with a phone
 
-1. **Download the player ZIP.** Open [Releases](https://github.com/bratzelk/Y2Audiobookshelf/releases),
-   choose a version and expand **Assets**. Look for `Audiobookshelf-<version>-Y2.zip`,
-   for example `Audiobookshelf-0.5.0-beta.3-Y2.zip`. Skip both **Source code** archives.
-   If no release is listed, there’s no published installer yet. If a release has just
-   appeared, the ZIP may still be building. You can also [build it locally](#build-and-test).
-2. **Extract the ZIP** on your computer. Open the extracted **Apps** folder.
-3. **Copy the entire audiobookshelf folder** over USB into **Apps** on the player’s
-   Internal Storage or SD card. Create **Apps** if needed. Check the layout below
-   to avoid nesting two **Apps** folders.
-4. **Eject the player** and disconnect USB transfer. On the Y2, choose
-   **Home → Apps → Audiobookshelf → Install**. Open Audiobookshelf.
+1. Connect both devices to a trusted private Wi-Fi network. Choose **Sign in → Connect with phone**.
+   Scan the QR code on your Y2 or enter the displayed HTTPS address, including its port.
+2. The player creates a new self-signed certificate each time. Expect a browser warning.
+   **Before entering credentials**, compare the certificate’s SHA-256 fingerprint with all four
+   groups on the Y2, reading left to right across each row. Ignore case and separators.
+   If they differ or your browser cannot show the fingerprint, close the tab and sign in
+   on the player instead. Never install a certificate or profile for pairing.
+3. Choose username and password or API key. Enter the six-digit pairing code, full HTTPS
+   server address including any reverse proxy path, and credentials. Tap **Connect player**.
+   Check the Y2 for the login result.
 
-```text
-Internal Storage or SD card
-└── Apps
-    └── audiobookshelf
-        ├── manifest.json
-        ├── audiobookshelf
-        └── licence files
+**You have 15 minutes to pair.** The screen can turn off while you fill in the form.
+Wake the Y2 to see the same QR code, pairing code and fingerprint. Waking the screen
+doesn’t restart the timer. Keep the app open and both devices on the same Wi-Fi.
+
+Press **Back** to cancel. Setup also closes when the app exits, the timer runs out,
+the player accepts a form or five attempts fail. If login fails, start a new session.
+The player serves the form directly over private IPv4. Guest Wi-Fi may isolate the devices.
+
+### Sign in on the player
+
+Choose **Username and password** or **API key**. Use the final server address, including the
+port and proxy path if needed. The app adds `https://` when omitted and refuses redirects.
+Turn the wheel to choose a character, **Select** to type, **Next** to change layouts,
+**Previous** to delete, **Play** to submit or **Back** to cancel. Password and API key entry
+shows only the character count. Use phone setup for characters outside the keyboard’s ASCII layouts.
+
+## Download and listen
+
+1. Choose **Browse libraries**, open a library, then search or browse by title.
+   The app shows up to 128 libraries, 50 books per page and the first 50 search results.
+2. Open a book and choose **Add to queue**. Continue browsing while the app downloads one
+   book at a time. It can hold 64 queue entries and makes room by dropping completed history.
+3. Press **Play** in the book list or details, hold **Select** in the list, or choose
+   **Download queue** on Home. The queue opens on the active book. Select a waiting
+   book to remove it, an active book to stop it, or a failed or stopped book to retry
+   at the end of the queue. Back returns to browsing.
+4. Leave the app open while downloading. The screen can go dark. Back on Home opens the
+   queue while work is pending. Holding Back exits the app and clears the in-memory queue.
+5. Exit to Reborn and open **Audiobooks** once scanning finishes. Reborn handles playback
+   and listening position. **Exit before removing the SD card.**
+
+### Reading download progress
+
+The bar, percentage and sizes cover the **whole book**. For example, if the first of
+two files holds a quarter of the audio bytes, the second part starts at 25%.
+The part counter shows which file is downloading. The time left is an estimate based
+on the average transfer rate since this download started. It can change with Wi-Fi speed.
+After ten seconds without new data, the queue shows a warning in place of the estimate.
+
+To resume after closing the app, select the same storage and book again. Completed files
+with matching names and byte counts are skipped. For MP3s, the app recognises the original
+size and the extra space reserved for tags (128 KiB, 512 KiB or 4,224 KiB per track).
+This is a size check, so it cannot detect different audio with a matching size. The interrupted file starts again. A partial book can appear in Reborn until
+the remaining chapters arrive. Missing or invalid covers do not block audio downloads.
+
+Covers appear in the book list, book details and download queue. The app requests a 384-pixel
+JPEG and saves the cover beside the audio for Reborn. To repair a missing cover on an older
+download, reopen the app with an empty queue, select the same storage and open the book’s
+details while online. Existing audio stays in place.
+
+### MP3 titles and artwork
+
+Starting with beta.5, new MP3 downloads get ID3v2.4 tags. The book title becomes the album,
+the author becomes the artist and album artist, and each track gets its part number and
+a chapter title when available. The app embeds the downloaded cover in each MP3 and
+keeps a separate cover file. It replaces the source ID3v2 tag on the player copy, so
+unrelated tags may be lost. Audio is copied without re-encoding. The server stays unchanged.
+Other audio formats keep their original metadata.
+
+Large MP3s require HTTP byte ranges through the server and any reverse proxy. If a download
+fails, check that the proxy forwards the Range header and returns partial responses.
+Progress measures source audio bytes and excludes the added tags.
+
+### Repair previously downloaded MP3s
+
+Opening an older book can restore a missing cover file, but the Y2 music permission only
+exposes existing file names and sizes. To embed artwork in existing tracks without fetching
+them again from Audiobookshelf, use the [offline repair tool](scripts/repair-mp3.py) on
+a computer with Python 3.11 or newer. It reads one book at a time and writes verified
+copies to a new folder. It never writes to the input folder.
+
+1. Exit the app. Connect the Y2 by USB or use a local copy of its book folder under
+   `App Music/audiobookshelf-sync/Audiobooks/<id>/<book title>`. It must contain the
+   numbered MP3s and `cover.jpg` or `cover.png`.
+2. From the repository root, substitute the actual folder and author below. Use
+   `--title "Book title"` if the folder name is incomplete.
+
+```sh
+python3 -m venv out/tag-tools
+out/tag-tools/bin/python -m pip install mutagen==1.47.0
+out/tag-tools/bin/python scripts/repair-mp3.py "/path/to/Book title" \
+  "out/repaired/Book title" --author "Author name"
 ```
 
-**App missing?** Check for `Apps/audiobookshelf/manifest.json` on the player.
-If the app returns to Home, use Wi-Fi Share to check Internal Storage for
-`Audiobookshelf-error-<number>.txt`. It records the version and failure stage only.
-Failures before the executable starts or abrupt termination may leave no report.
+3. Keep a backup of the originals. After verification, replace the numbered MP3s in the
+   same book folder on the Y2. Avoid adding duplicate tracks. Eject USB or stop Wi-Fi
+   Share and let Reborn scan the library. The tool preserves chapter titles and checks
+   that every byte after the original ID3v2 header is unchanged.
 
-## Sign in
+## Permissions and privacy
 
-Connect the Y2 to Wi-Fi in Settings. Use the full HTTPS server address, including
-any reverse proxy prefix, for example `https://books.example.org/audiobookshelf`.
+- **Network** connects to the configured Audiobookshelf HTTPS server for authentication,
+  browsing, search, covers and downloads. Requests include credentials or API key, session
+  tokens, search text, pagination and library, item and file IDs as needed. Phone setup
+  temporarily accepts local HTTPS connections. There is no telemetry.
+- **Music** checks capacity and lists and writes files in
+  `App Music/audiobookshelf-sync/Audiobooks` on the chosen storage. Downloads may replace
+  a part of a different size. The app does not request file deletion.
 
-- **Connect with phone** lets you enter either type of credential on your phone. Follow the steps below.
-- **Enter username & password** or **Enter API key** opens the [player keyboard](#controls-and-artwork).
-  Enter the server address first. Hold Select to submit each field.
-
-### Connect with phone
-
-1. On a trusted private Wi-Fi network, scan the QR code with your phone. Alternatively,
-   open the displayed address with **https://** and include the port.
-2. The player creates a new self-signed certificate for each setup. Expect a browser
-   warning. In the browser's certificate details, compare the full SHA-256 fingerprint
-   with all four lines on the player before entering anything. Ignore case and separators.
-   If it differs or your browser cannot show the fingerprint, close the tab and use
-   manual entry. Never install a certificate or trust profile for this.
-3. Choose **Username and password** or **API key**, enter the six-digit pairing code,
-   server URL and credentials, then tap **Connect player**. Check the Y2 for the result.
-   The code and QR address are temporary. Back or Select cancels. Setup closes after one
-   accepted form, five rejected forms, sleep or three minutes. Start again if login fails.
-
-The phone sends the form to the player over HTTPS. The player checks credentials directly
-with Audiobookshelf. The browser does not need internet access or any external scripts.
-Private IPv4 connectivity between the devices is required. Guest Wi-Fi may block this.
-
-The player's private account file stores the server and either a username and rotating
-session tokens or the API key itself. Passwords are never saved by the player. Protect
-access to the player and its data. Existing sessions survive upgrades. To try a different
-sign-in method, choose **Forget account** first.
-
-## Download and listen offline
-
-1. Choose **Browse Libraries**, open a library and select a book. **Add to Queue** returns to the list.
-   Keep browsing or searching and add more books. The app downloads one at a time in the order added.
-2. Hold Select while browsing to open **Download Queue**, or choose it on the account or book page.
-   Select a waiting book to remove it. Select a failed book to retry at the end of the queue.
-   Other downloads continue after a book fails. Open that book from the library to see the error.
-3. After downloads finish, press Back from the account screen to exit. With Reborn as your home,
-   exiting starts Reborn and scans all new books together. If you use another home, open Reborn
-   to start the scan. Open **Audiobooks** when the scan finishes.
-
-Downloads continue with the screen off while Audiobookshelf is running. Back at the account screen
-opens the queue while work is pending. Holding Back forces the app to close and clears unfinished
-work. Add interrupted books again to restart them. Completed downloads stay on the player.
-
-Books are saved under **Audiobooks** in the internal music directory, even when the app is installed from
-an SD card. Playback and listening position stay in Reborn.
-
-## Controls and artwork
-
-Turn the wheel to browse. Select opens a row. Back goes up one page or exits at the account screen.
-On Reborn's keyboard, Previous and Next move left and right. Back and Play move up and down.
-Select types a key. Hold Select to submit, or choose the on-screen Cancel key to cancel.
-Y2Linux reserves holding Back for leaving the app.
-
-The book list and details use Reborn's default appearance. The app loads covers for visible books
-and uses Reborn's installed media library to decode them. A missing or unreadable cover leaves the
-book available to download.
-
-**Forget account** removes the local credentials and attempts server logout for password
-sessions. API keys remain valid on the server until revoked there. Downloads stay on the player.
+The player saves the server address, destination and session tokens or API key privately.
+Passwords are never saved. **Forget account** clears local credentials and the storage
+preference, and attempts server logout for password sessions. API keys remain valid until
+revoked. Downloaded books stay on the player.
 
 ## Build and test
 
-This repository contains the Reborn source dependencies. A separate Y2Reborn checkout
-is unnecessary. See [source and licence notes](docs/SOURCES.md) for provenance.
-
-GitHub Actions runs `scripts/lint.sh` before `scripts/test.sh` on pushes, pull requests,
-manual builds and published releases. Lint checks formatting, workspace Clippy,
-unused dependencies, RustSec advisories, licences, sources and duplicate Rust/C
-blocks (20 lines and 100 tokens). The standalone client also denies Clippy pedantic
-warnings and selected restrictions in `Cargo.toml`.
-
-Run both checks from the repository root in a disposable Linux container.
-The installer downloads checksum-verified Linux tools. The lint script uses
-npx for jscpd and needs network access for the advisory database.
+The app is built from C source with the [Y2Linux SDK](https://github.com/SchulzCode/Y2Linux).
+With Docker installed, run from this repository root using the revision pinned in CI.
 
 ```sh
-docker run --rm -v "$PWD:/src:ro" -w /src -e CARGO_TARGET_DIR=/tmp/build \
-  rust:1.99.1-trixie sh -ec 'scripts/debian-deps.sh test &&
-    scripts/install-lint-tools.sh && scripts/lint.sh && scripts/test.sh'
+git clone https://github.com/SchulzCode/Y2Linux.git ../Y2Linux
+git -C ../Y2Linux checkout c33bb685e65071234fbb82aaa10c1e25bee79b85
+Y2_SDK="$PWD/../Y2Linux/sdk" scripts/store-docker.sh
 ```
 
-To build the ARMv7 hard-float ZIP on macOS or Linux with Docker, run
+For an existing checkout, point `Y2_SDK` at its `sdk` directory. The disposable Debian
+container runs [lint](scripts/lint.sh) and [tests](scripts/test.sh). It writes the ARM
+installer ZIP, compressed store archive and previews to `out/store/`. The test certificate
+is trusted only in that container. Tests use synthetic data and a local HTTPS server.
 
-```sh
-mkdir -p out
-docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/src/out" -w /src \
-  -e CARGO_TARGET_DIR=/tmp/build rust:1.99.1-bookworm \
-  sh -ec 'scripts/debian-deps.sh arm && scripts/build-arm.sh'
-```
+- Lint checks formatting, native and ARMv7 compiler warnings, GCC and Clang static
+  analysis, Cppcheck, ShellCheck, duplicate blocks, unsafe calls, permissions and dependency hashes.
+- Tests run the SDK checker, simulator with sanitizers, HTTPS pairing and transfer scenarios
+  including screen-off and wake, pairing expiry, token refresh, cancellation,
+  interrupted downloads, card faults and concurrent browsing.
+- The [GitHub workflow](.github/workflows/build.yml) runs the same checks on pushes,
+  pull requests, manual runs and published releases. The **y2-audiobookshelf** artifact
+  contains the installer. A published release with a matching tag such as `v1.0.0-beta.5`
+  triggers an upload of the matching ZIP after checks pass.
 
-The installer is written to `out/Audiobookshelf-0.5.0-beta.3-Y2.zip`. Copy only its extracted
-app folder to the player. The ZIP, Cargo build directory and local session files are ignored by Git.
+With the SDK tools on your Linux PATH, use `y2app sim store` for an interactive preview.
+For the store’s standalone checks use `y2app check store`, `y2app sim store --shots pictures`
+and `y2app pack store`. Direct SDK builds go to `store/build/`.
 
-For a Y2Linux Buildroot toolchain, set the target compiler, archiver, linker and
-pkg-config environment, then run `scripts/package.sh`. The sysroot needs libdrm,
-GBM, EGL, GLESv2, libblkid and D-Bus development files. The player needs curl,
-trusted CA certificates and Reborn’s installed libreborn_media.so for artwork.
+## Store submission
 
-## Releases
-
-The [workflow](.github/workflows/build.yml) builds a ZIP on pushes, pull requests
-and manual runs. The **y2-audiobookshelf** Actions artifact contains the player ZIP.
-These runs do not create a release.
-
-To publish an installer, check that `Cargo.toml`, `Cargo.lock` and `manifest.json`
-agree on the version. Publish a GitHub release from the matching commit with a tag
-such as `v0.5.0-beta.3`. Publishing triggers a fresh build. After both the test and
-package jobs pass, the release job uploads the matching ZIP to **Assets**.
-Check that the player ZIP appears before sharing the release link.
+Use the [device checklist and submission draft](docs/STORE.md) before opening the
+[public submission form](https://github.com/SchulzCode/Y2Reborn/issues/new?template=11-app.yml).
+After testing, publish the exact source you tested and enter its commit or tag.
+Use `store` for the folder and MIT for the licence. The store builds from source.
+Keep the installer ZIP and generated archives out of the submission folder.
 
 ## Licence
 
-[MIT](LICENSE). See also the [Reborn licence](LICENSE-Reborn) and
-[Open Sans licence](assets/fonts/OpenSans-OFL.txt).
+[MIT](store/LICENSE) for the app. See [source and dependency notes](docs/SOURCES.md) for
+Mbed TLS, QR encoding, licences and the source import procedure.

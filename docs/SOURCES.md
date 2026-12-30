@@ -1,28 +1,28 @@
-# Source and licence notes
+# Source and dependency notes
 
-The application in `src/` was extracted from the Audiobookshelf feature branch of
-[Kim's Y2Reborn fork](https://github.com/bratzelk/Y2Reborn). The source snapshot
-includes local changes on top of `bfc9b3a0a300ec8b9c7ead2aa18c3eb3130ae360`,
-including the download queue, session coordination and standalone build options.
-Those changes are included here so a build does not need a sibling checkout.
+The maintained [C application](../store/) uses the public Y2Linux SDK. The SDK supplies the
+display, input, HTTP client, image decoding, private data and music storage functions.
+The phone form in `store/assets/setup.txt` comes from this project's earlier phone setup page.
 
-- The six `crates/reborn-*` library sources, graphics assets, cover fixtures,
-  preview renderer and skin test data derive from [Y2Reborn](https://github.com/SchulzCode/Y2Reborn).
-  Preserve [the contributors' MIT notice](../LICENSE-Reborn) when distributing the app.
-- Phone setup links vendored OpenSSL for HTTPS. Ship [its licence](../LICENSE-OpenSSL) with the installer.
-- The Open Sans font licence is in [OpenSans-OFL.txt](../assets/fonts/OpenSans-OFL.txt).
-- The MIT-licensed `crates/y2p-contract` comes from the Y2Linux revision in its
-  [source record](../crates/y2p-contract/Y2LINUX-SOURCE). The only local change is
-  the manifest pin for `serde_json` (1.0.145 to 1.0.157), matching the workspace
-  to address RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659.
-  Make contract changes in Y2Linux and sync the whole crate. Recheck the pin
-  after syncing until upstream includes the fixes.
-- The skin manifests, classic assets and examples are compile-time test fixtures
-  for Reborn UI. The installer does not ship a collection of skins.
-- The player supplies the media library. Enabling `reborn-media/build-media`
-  builds a host copy against FFmpeg for decoder tests.
+## Bundled source
 
-When updating the snapshot, review the local changes to the platform worker,
-Audiobookshelf screens and media build configuration before importing upstream changes.
-The app tests and targeted library tests in `scripts/test.sh` exercise this integration.
-The complete upstream player and its full qualification dataset remain in Y2Reborn.
+- [Mbed TLS 3.6.8](https://github.com/Mbed-TLS/mbedtls/tree/82e69999f91126589a28b70dd75b69fbcabe2711)
+  provides the local pairing server with TLS 1.2, an ephemeral P-256 identity, certificate
+  generation and SHA-256. Distributed under the Apache 2.0 option in
+  [LICENSE-MbedTLS](../store/LICENSE-MbedTLS). The 3.6 branch reaches the end of its
+  announced support window on 28 March 2027. Review upstream security releases and plan
+  the migration before then.
+- [Nayuki QR Code generator 1.8.0](https://github.com/nayuki/QR-Code-generator/tree/720f62bddb7226106071d4728c292cb1df519ceb/c)
+  encodes the local HTTPS address. [MIT licence](../store/LICENSE-QR).
+
+The SDK compiles all C sources without custom include paths. [The importer](../scripts/vendor.py)
+copies selected Mbed TLS translation units and headers, adjusts include paths and normalises
+trailing whitespace. The project-owned [configuration](../store/vendor/mbedtls_config.h)
+selects the TLS server features. The SDK packages both dependency notices with the app.
+
+To reproduce the source, check out the exact commits linked above in clean directories and run
+`python3 scripts/vendor.py /path/to/mbedtls /path/to/QR-Code-generator` from this repository.
+Run `python3 scripts/check-source.py` to compare with the reviewed hashes. For upgrades, review
+the release notes, licence, changed source list and local configuration before changing pins or
+hashes. Re-run the Docker checks and device pairing test. Hash verification detects changed files
+and does not check for newly published vulnerabilities.

@@ -1,7 +1,8 @@
-/target/
 /out/
 .DS_Store
 __pycache__/
 *.tmp
 .env
 account.json
+
+/store/build/
