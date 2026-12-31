@@ -1,6 +1,11 @@
 # Test Audiobook Sync on a real Y2
 
-Record the app version (1.0.0-beta.6), Y2Linux version, Reborn version and storage used. Tick each pass. Mark anything you can't test as **Skipped**.
+## Results for 1.0.0-beta.6
+
+- **Audiobookshelf** passed testing on a physical Y2.
+- **BookOrbit** has been tested in the simulator with synthetic responses. Testing on a physical Y2 with a live BookOrbit server is still pending.
+
+Use the checklist below for each new run. Record the service, app version, Y2Linux version, Reborn version and storage used. Tick each pass. Mark anything you can't test as **Skipped**.
 
 ## Install
 

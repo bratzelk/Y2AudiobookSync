@@ -21,7 +21,12 @@ Check Reborn before downloading titles you already have.
 
 You need **Y2Linux Beta 10.1 or later**, Reborn, Wi-Fi and a server account with download access.
 Use an Audiobookshelf username and password or API key, or a BookOrbit API key with
-library read and download permissions. Beta.6 still needs a physical player test.
+library read and download permissions.
+
+**Beta.6 testing status** · [Y2 test plan](Y2-TEST-PLAN.md)
+
+- **Audiobookshelf** passed testing on a physical Y2.
+- **BookOrbit** has been tested in the simulator with synthetic responses. Testing on a physical Y2 with a live BookOrbit server is still pending.
 
 **Upgrading from beta.5 or earlier?** The new app ID gives Audiobook Sync its own
 login and music folder. Sign in again and choose storage. Existing books stay under
