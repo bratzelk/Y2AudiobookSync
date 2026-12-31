@@ -13,6 +13,7 @@ python3 scripts/check-source.py
 work=$(mktemp -d)
 cp store/*.[ch] "$work/"
 cd "$work"
+clang-tidy-14 --config-file="$root/.clang-tidy" ./*.c -- -std=gnu11 -isystem "$sdk/c" -isystem "$root/store"
 set -- -std=gnu11 -Wall -Wextra -Werror -Wpedantic -Wformat=2 -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wvla -Wcast-qual -Wundef -Wwrite-strings -Wswitch-enum -Wdouble-promotion -Wnull-dereference -Wimplicit-fallthrough -Wpointer-arith -Wcast-align -Wstrict-aliasing=2 -Wdate-time -fno-common -D_FORTIFY_SOURCE=2 -O2 -isystem "$sdk/c" -isystem "$root/store" \
     -Wframe-larger-than=32768 -Wstack-usage=65536 -Wformat-overflow=2 -Wformat-truncation=2
 gcc "$@" -fanalyzer -c ./*.c

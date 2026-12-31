@@ -1,0 +1,15 @@
+Checks: >
+  -*,
+  bugprone-branch-clone,
+  bugprone-infinite-loop,
+  bugprone-macro-parentheses,
+  bugprone-macro-repeated-side-effects,
+  bugprone-misplaced-widening-cast,
+  bugprone-redundant-branch-condition,
+  bugprone-sizeof-expression,
+  bugprone-suspicious-memset-usage,
+  bugprone-suspicious-semicolon,
+  bugprone-too-small-loop-variable,
+  misc-redundant-expression
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*'

@@ -26,3 +26,9 @@ Run `python3 scripts/check-source.py` to compare with the reviewed hashes. For u
 the release notes, licence, changed source list and local configuration before changing pins or
 hashes. Re-run the Docker checks and device pairing test. Hash verification detects changed files
 and does not check for newly published vulnerabilities.
+
+## Development tools
+
+Debian Bookworm's clang-tidy-14 matches the Clang major version used for formatting
+and static analysis. It runs only during development and CI. The SDK and vendored
+headers use the existing system include paths. No lint tooling ships in the app.

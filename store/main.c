@@ -211,9 +211,7 @@ static void books(App *a, const char *library, const char *title) {
             if (at < 0)
                 break;
             if (at == 0) {
-                if (*query)
-                    *query = 0;
-                else if (answer(a, y2_enter_text(a->p, "Search books", query, sizeof(query))) < 0)
+                if (*query || answer(a, y2_enter_text(a->p, "Search books", query, sizeof(query))) < 0)
                     *query = 0;
                 page = 0;
                 break;

@@ -214,6 +214,11 @@ is trusted only in that container. Tests use synthetic data and a local HTTPS se
 
 - Lint checks formatting, native and ARMv7 compiler warnings, GCC and Clang static
   analysis, Cppcheck, ShellCheck, duplicate blocks, unsafe calls, permissions and dependency hashes.
+- [clang-tidy](.clang-tidy) checks all maintained app C files and their local headers
+  for repeated branches, suspicious buffer sizes, loop errors and unsafe macros.
+  Findings fail the build. A deliberately broken test verifies that duplicated
+  branches and nested `sizeof` expressions fail. These checks run locally without
+  uploading code or requiring an AI service.
 - Tests run the SDK checker, simulator with sanitizers, HTTPS pairing and transfer scenarios
   including screen-off and wake, pairing expiry, token refresh, cancellation,
   interrupted downloads, card faults and concurrent browsing.

@@ -3,6 +3,24 @@
 set -eu
 test -f /.dockerenv || { echo "Use the Docker command in README.md"; exit 1; }
 cd "$(mktemp -d)"
+# A successful scan alone cannot prove that the intended checks are active.
+cat > mistakes.c <<'EOF'
+int choose(int ready) {
+    if (ready)
+        return 1;
+    else
+        return 1;
+}
+int bytes(void) { return sizeof(sizeof(int)); }
+EOF
+if clang-tidy-14 --config-file=/repo/.clang-tidy mistakes.c -- -std=gnu11 > diagnostics 2>&1; then
+    echo "clang-tidy accepted the broken fixture"
+    exit 1
+fi
+for rule in bugprone-branch-clone bugprone-sizeof-expression; do
+    grep -Fq "[$rule,-warnings-as-errors]" diagnostics || { cat diagnostics; exit 1; }
+done
+
 mkdir app
 cp -R /repo/store/*.[ch] /repo/store/manifest.json /repo/store/screenshots.txt /repo/store/LICENSE* \
     /repo/store/icon.png /repo/store/vendor /repo/store/assets app/

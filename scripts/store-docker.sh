@@ -8,6 +8,6 @@ mkdir -p out/store
 docker run --rm -v "$PWD:/repo:ro" -v "$sdk:/sdk:ro" -v "$PWD/out/store:/out" \
     debian:bookworm-slim sh -ec '
       apt-get update -qq
-      apt-get install -y --no-install-recommends ca-certificates gcc libc6-dev clang-14 clang-format-14 cppcheck shellcheck python3 python3-mutagen gcc-arm-linux-gnueabihf libc6-dev-armhf-cross openssl libcurl4
+      apt-get install -y --no-install-recommends ca-certificates gcc libc6-dev clang-14 clang-tidy-14 clang-format-14 cppcheck shellcheck python3 python3-mutagen gcc-arm-linux-gnueabihf libc6-dev-armhf-cross openssl libcurl4
       /repo/scripts/lint.sh
       /repo/scripts/test.sh'
