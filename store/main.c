@@ -295,7 +295,7 @@ int main(void) {
         if (at == 2)
             message(&a, "Offline listening",
                     "Choose a book and add it to the queue. Keep browsing while it downloads. Press "
-                    "Play in the book list to see progress. Select an active book to stop it.\n\nExit "
+                    "Play for the queue. Back stops the active book. Play returns to browsing.\n\nExit "
                     "before removing the SD card. Listen in Reborn.");
         if (at == 3)
             queue_page(&a);

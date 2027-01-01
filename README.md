@@ -25,7 +25,7 @@ library read and download permissions.
 
 **Beta.6 testing status** · [Y2 test plan](Y2-TEST-PLAN.md)
 
-- **Audiobookshelf** passed testing on a physical Y2.
+- **Audiobookshelf** passed testing on a physical Y2. The latest queue controls and mid-file resume changes still need a device retest.
 - **BookOrbit** has been tested in the simulator with synthetic responses. Testing on a physical Y2 with a live BookOrbit server is still pending.
 
 **Upgrading from beta.5 or earlier?** The new app ID gives Audiobook Sync its own
@@ -103,13 +103,24 @@ shows only the character count. Use phone setup for characters outside the keybo
 2. Open a book and choose **Add to queue**. Continue browsing while the app downloads one
    book at a time. It can hold 64 queue entries and makes room by dropping completed history.
 3. Press **Play** in the book list or details, hold **Select** in the list, or choose
-   **Download queue** on Home. The queue opens on the active book. Select a waiting
-   book to remove it, an active book to stop it, or a failed or stopped book to retry
-   at the end of the queue. Back returns to browsing.
+   **Download queue** on Home. The queue opens on the active book.
 4. Leave the app open while downloading. The screen can go dark. Back on Home opens the
    queue while work is pending. Holding Back exits the app and clears the in-memory queue.
 5. Exit to Reborn and open **Audiobooks** once scanning finishes. Reborn handles playback
    and listening position. **Exit before removing the SD card.**
+
+### Queue controls
+
+| Button | In the download queue |
+| --- | --- |
+| **Back** | Stop the active book, even if another row is highlighted. With no active download, leave the queue. |
+| **Play** | Return to the previous screen and keep downloading. |
+| **Select** | Stop the highlighted active book, remove a waiting book or retry a stopped or failed book at the end of the queue. |
+
+Stopping one book lets the next queued book start. A request already in progress may
+take a moment to finish. A failed book shows the number of parts that failed to
+transfer. If the app had to stop early, the number left includes any untried parts.
+For a missing or full storage device, fix the storage problem before retrying.
 
 ### Reading download progress
 
@@ -124,11 +135,27 @@ The part counter shows which file is downloading. The time left is an estimate b
 on the average transfer rate since this download started. It can change with Wi-Fi speed.
 After ten seconds without new data, the queue shows a warning in place of the estimate.
 
-To resume after closing the app, select the same storage and book again. Completed files
+### Resume an interrupted download
+
+Select the stopped or failed book in the queue. After closing the app, choose the
+same storage and add the book again. Completed files
 with matching names and byte counts are skipped. For MP3s, the app recognises the original
 size and the extra space reserved for tags (128 KiB, 512 KiB or 4,224 KiB per track).
-This is a size check, so it cannot detect different audio with a matching size. The interrupted file starts again. A partial book can appear in Reborn until
-the remaining chapters arrive. Missing or invalid covers do not block audio downloads.
+This check cannot detect a replacement of the same size.
+
+For known-size files larger than 1 MiB, the app saves complete 1 MiB chunks in
+private storage when the server supports byte ranges. On retry it rebuilds the
+file from the saved beginning and requests the remaining bytes. A change in
+the reported size or revision invalidates that partial copy.
+
+The cache holds up to four unfinished parts and 1 GiB total, subject to free
+internal space, even when saving books to SD. If a limit is reached, only the
+cached portion can be reused. Without a usable checkpoint, including for files
+of unknown size, the interrupted file starts over. Finishing a file clears its
+cached audio. **Forget account** clears all cached audio.
+
+Reborn can show completed chapters while the rest of the book is downloading.
+Missing or invalid covers do not block audio downloads.
 
 Covers appear in the book list, book details and download queue. The app requests a 384-pixel
 JPEG from Audiobookshelf or the audio cover from BookOrbit. JPEG and PNG covers
@@ -226,7 +253,8 @@ is trusted only in that container. Tests use synthetic data and a local HTTPS se
   uploading code or requiring an AI service.
 - Tests run the SDK checker, simulator with sanitizers, HTTPS pairing and transfer scenarios
   including screen-off and wake, pairing expiry, token refresh, cancellation,
-  interrupted downloads, card faults and concurrent browsing.
+  interrupted MP3 and M4B transfers, changed file revisions, failed parts,
+  card faults and concurrent browsing.
 - The [GitHub workflow](.github/workflows/build.yml) runs the same checks on pushes,
   pull requests, manual runs and published releases. The **y2-audiobook-sync** artifact
   contains the installer. A published release with a matching tag such as `v1.0.0-beta.6`

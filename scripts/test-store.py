@@ -17,6 +17,10 @@ program = Path(sys.argv[1]).resolve()
 root = Path.cwd()
 hits = []
 broken = True
+ranges = []
+drop_second_block = False
+pause_second_block = False
+fail_parts = set()
 slow = False
 frame = bytes.fromhex("fffb9000") + bytes(413)
 old_tag = b"ID3\x03\0\0\0\0\0\x0cTALB\0\0\0\x02\0\0\x006"
@@ -130,6 +134,13 @@ class Server(BaseHTTPRequestHandler):
             if self.path == f"/api/items/book-1/file/{n}/download":
                 start, end = map(int, self.headers["Range"].removeprefix("bytes=").split("-"))
                 assert end < len(data)
+                ranges.append((n, start))
+                if n in fail_parts:
+                    return self.send({}, 503)
+                if pause_second_block and start == 1048576:
+                    time.sleep(1.6)
+                if drop_second_block and start == 1048576:
+                    return self.send(data[start:end + 1], 206, truncate=True)
                 if not start:
                     hits.append(n)
                 if concurrent and n == 1 and not start:
@@ -249,6 +260,46 @@ assert hits == [1, 2, 3], hits
 assert verify_audio(next(Path("parallel").rglob("Test Book"))) == 2
 assert len(list(Path("parallel").rglob("*.mp3"))) == 3
 assert len(list(Path("parallel").rglob("cover.png"))) == 1
+# Back cancels a part, even after Play returned to browsing. A fresh app process
+# must reuse the completed block without adding a second ID3 header.
+concurrent = False
+pause_second_block = True
+ranges.clear()
+run(save + "wait 200;play;wait 150;play;wait 150;play;wait 150;back;wait 1700;shot stopped;",
+    files="resume")
+assert ranges == [(1, 0), (1, 1048576)], ranges
+assert not list(Path("resume").rglob("*.mp3"))
+assert Path("data/resume-part-0-0000").stat().st_size == 1048576
+pause_second_block = False
+ranges.clear()
+run(save + "wait 1200;", files="resume")
+assert ranges[0] == (1, 1048576) and (1, 0) not in ranges, ranges
+assert verify_audio("resume") == 2
+assert not any(path.stat().st_size for path in Path("data").glob("resume-*"))
+# Two bad parts should be counted and both attempted. Retry after recovery.
+fail_parts.update((1, 2))
+ranges.clear()
+run(save + "wait 500;play;wait 200;shot failures;", files="fail")
+assert ranges == [(1, 0), (2, 0)], ranges
+assert not list(Path("fail").rglob("*.mp3"))
+fail_parts.clear()
+# Interrupt two M4Bs, then change only the second revision before retry.
+# It must fetch the changed file from zero and reuse the unchanged prefix.
+for i, entry in enumerate(book["media"]["audioFiles"]):
+    entry["metadata"].update(filename=f"{i}.m4b", mtimeMs=10)
+    parts[i] = b"\x00\x00\x00\x18ftypM4B " + parts[i][12:]
+drop_second_block = True
+run(save + "wait 900;", files="m4b")
+assert not list(Path("m4b").rglob("*.m4b"))
+assert len([p for p in Path("data").glob("resume-part-*") if p.stat().st_size]) == 2
+drop_second_block = False
+book["media"]["audioFiles"][1]["metadata"]["mtimeMs"] = 11
+parts[1] = parts[1][:16] + b"new!" + parts[1][20:]
+ranges.clear()
+run(save + "wait 1100;", files="m4b")
+assert ranges == [(1, 1048576), (2, 0), (2, 1048576), (2, 2097152)], ranges
+assert [p.read_bytes() for p in sorted(Path("m4b").rglob("*.m4b"))] == parts
+assert not any(p.stat().st_size for p in Path("data").glob("resume-*"))
 run("wheel 4;select;wheel 1;select;", data="api")
 assert not any(Path("api/account-v2").read_bytes())
 assert next(Path("files/sd").rglob("Test Book")).parent.name == "Author"
@@ -264,7 +315,7 @@ assert str(ID3(collision / "0000000002.mp3")["TPE1"]) == "Author"
 run(save, data="orbit")
 assert hits == ["m4b", "mp3"], hits
 png = runpy.run_path("/sdk/y2app")["png"]
-for name in ("details", "list", "queue"):
+for name in ("details", "list", "queue", "failures", "stopped"):
     raw = Path("shots", name + ".ppm").read_bytes()
     assert raw.startswith(b"P6\n480 360\n255\n")
     assert bytes([26,121,132]) * 10 in raw, f"Missing artwork in {name}"

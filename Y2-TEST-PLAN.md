@@ -34,8 +34,10 @@ Upgrading from beta.5? Sign in again. Older downloads stay in the old app’s fo
 
 - [ ] During a multipart download, wait for one part to finish. Disconnect the Y2 from Wi-Fi mid-part, for example by turning off a test hotspot. Keep the app open.
 - [ ] Wait for the queue to report a stall or failure. Reconnect. If the book failed, select it in **Download queue** to retry.
-- [ ] Check that completed parts are skipped. The interrupted part may restart. Confirm the book finishes without duplicate chapters.
-- [ ] On another download, select the active book to stop it. Select it again to retry.
+- [ ] Check the failed part count against the number of failed transfers. Confirm completed parts are skipped and the final book has no duplicate chapters.
+- [ ] Start a large MP3 or M4B with a known size and byte-range support. Press **Play** in the queue to browse, then reopen the queue and verify the download continued.
+- [ ] After several MiB, press **Back** in the queue. Check that the book stops and **Select** retries it. Repeat after closing and reopening the app by adding the same book again.
+- [ ] With enough internal space, verify the saved progress returns. If you have server logs, check that the next audio request starts at a nonzero byte offset.
 
 ## Listen offline
 

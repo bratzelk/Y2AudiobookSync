@@ -37,7 +37,8 @@ Keep server addresses, credentials and real library data out of public screensho
       Add a second book, open the queue with Play, and remove the waiting entry.
       Check that the book percentage carries over between parts, the part counter
       advances and a time estimate appears during a longer transfer.
-      Let the display sleep and wake it again. Select the active entry to stop it.
+      Let the display sleep and wake it again. Press Play to leave the queue without
+      stopping, then reopen it and press Back to stop the active book.
 - [ ] Reopen and download the same title. Confirm completed parts are skipped and
       their sizes count toward the whole-book progress bar.
       Verify chapter order, playback and position after reopening in Reborn.
@@ -62,7 +63,8 @@ Check that the folder is visible at that revision. The form and follow-up commen
 
 Audiobook Sync browses and searches a personal Audiobookshelf or BookOrbit library and downloads
 selected books for offline listening in Reborn. The owner selects internal storage or an SD card.
-Interrupted downloads can resume at file boundaries.
+Completed parts are skipped. Known-size files with byte-range support can resume
+from complete 1 MiB chunks cached privately on the player.
 
 **Network** connects to the owner’s configured server using HTTPS by default for hostnames.
 HTTP is available only for private IPv4 addresses after the player warns that the login
