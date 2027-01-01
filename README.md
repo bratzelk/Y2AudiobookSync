@@ -251,6 +251,16 @@ is trusted only in that container. Tests use synthetic data and a local HTTPS se
   Findings fail the build. A deliberately broken test verifies that duplicated
   branches and nested `sizeof` expressions fail. These checks run locally without
   uploading code or requiring an AI service.
+- For maintained `store/*.[ch]` files, the limit is 400 physical lines per file.
+  clang-tidy limits functions to a cognitive complexity score of 25, four levels of
+  block nesting and an 80-line span. Split large routines by responsibility.
+  The source check rejects non-overlapping copies of 100 consecutive tokens within
+  or across files, ignoring comments and whitespace. It checks both exact tokens
+  and copies with consistently renamed identifiers or changed numeric, string,
+  character and boolean values. The latter comparison preserves literal categories,
+  operators, direct call names and member names. It compares token patterns without
+  resolving C types or scopes.
+  The existing 20-line duplicate check also runs.
 - Tests run the SDK checker, simulator with sanitizers, HTTPS pairing and transfer scenarios
   including screen-off and wake, pairing expiry, token refresh, cancellation,
   interrupted MP3 and M4B transfers, changed file revisions, failed parts,

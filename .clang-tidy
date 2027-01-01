@@ -10,6 +10,12 @@ Checks: >
   bugprone-suspicious-memset-usage,
   bugprone-suspicious-semicolon,
   bugprone-too-small-loop-variable,
-  misc-redundant-expression
+  misc-redundant-expression,
+  readability-function-cognitive-complexity,
+  readability-function-size
 WarningsAsErrors: '*'
 HeaderFilterRegex: '.*'
+CheckOptions:
+  - { key: readability-function-cognitive-complexity.Threshold, value: '25' }
+  - { key: readability-function-size.NestingThreshold, value: '4' }
+  - { key: readability-function-size.LineThreshold, value: '80' }
