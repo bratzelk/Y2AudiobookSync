@@ -45,7 +45,7 @@ while files:
 (dest / "vendor/psa").mkdir(exist_ok=True)
 for src in (tls / "include/psa").glob("*.h"):
     copy(src, dest / "vendor/psa" / src.name)
-for ext in ("c", "h"):
-    copy(qr / "c" / ("qrcodegen." + ext), dest / "vendor" / ("qrcodegen." + ext))
+copy(qr / "c/qrcodegen.c", dest / "vendor/qrcodegen_impl.h")
+copy(qr / "c/qrcodegen.h", dest / "vendor/qrcodegen.h")
 copy(tls / "LICENSE", dest / "LICENSE-MbedTLS")
 (dest / "LICENSE-QR").write_text((qr / "c/qrcodegen.h").read_text().split("*/")[0].replace(" * \n"," *\n").replace("/* \n","/*\n").rstrip() + "\n */\n")

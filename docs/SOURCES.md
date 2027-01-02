@@ -14,6 +14,10 @@ The phone form in `store/assets/setup.txt` comes from this project's earlier pho
   the migration before then.
 - [Nayuki QR Code generator 1.8.0](https://github.com/nayuki/QR-Code-generator/tree/720f62bddb7226106071d4728c292cb1df519ceb/c)
   encodes the local HTTPS address. [MIT licence](../store/LICENSE-QR).
+  SDKs that supply `qrcodegen.h` link their own encoder. For older SDKs, `store/qr.c`
+  includes the unchanged encoder source imported as `vendor/qrcodegen_impl.h` so the
+  recursive SDK build never compiles it twice. The standalone phone test links the
+  bundled copy because it runs outside the SDK build.
 
 The SDK compiles all C sources without custom include paths. [The importer](../scripts/vendor.py)
 copies selected Mbed TLS translation units and headers, adjusts include paths and normalises

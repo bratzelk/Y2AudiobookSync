@@ -129,7 +129,7 @@
   "store/vendor/psa_crypto_core.h": "944c0612865ae399d4223063ef1f8c022ad362df22797aa8457d2db0dc4b4546",
   "store/vendor/psa_util.h": "c668434df8cf8f5e6bd8d4a03bb2a09a07629b279637daca9d8328796194610b",
   "store/vendor/psa_util_internal.h": "73c8c167a379d2fd398190dd7e7f3a41305f1a822450f7f9cf04cae568c25ff4",
-  "store/vendor/qrcodegen.c": "151bc9cfb8a7afb0bba890ac8428311a3d4a481ebeaee909032b335d2c920216",
+  "store/vendor/qrcodegen_impl.h": "151bc9cfb8a7afb0bba890ac8428311a3d4a481ebeaee909032b335d2c920216",
   "store/vendor/qrcodegen.h": "80d2887978b1b0f2660a99591f8e23070676e281aaa30104427c5220379ebb3a",
   "store/vendor/ripemd160.h": "d55cfc4f2ce3a4afdcdf2247699cc32d3fa31dc4689189bbcc4b436a7e486a37",
   "store/vendor/rsa.h": "2fb56b2ae6f59e5be9d0fe8e30cffc436aba997eb8d73abd53ed8d5152642fde",

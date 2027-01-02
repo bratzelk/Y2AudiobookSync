@@ -51,7 +51,7 @@ set -- app/build/*.tar.gz
 test "$(wc -c < "$1")" -le 8388608
 gcc -std=gnu11 -I/sdk/c -Iapp -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined \
   -ffunction-sections -fdata-sections -Wl,--gc-sections -pthread /repo/tests/phone.c \
-  app/pair.c app/form.c app/vendor/*.c -o phone
+  app/pair.c app/form.c app/vendor/*.c -x c app/vendor/qrcodegen_impl.h -o phone
 (cd app && timeout 40 python3 /repo/tests/phone.py ../phone)
 openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 1 \
   -subj "/CN=abs-test-$(openssl rand -hex 8)" -addext subjectAltName=IP:127.0.0.1 2>/dev/null
