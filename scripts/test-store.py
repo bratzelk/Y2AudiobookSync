@@ -43,7 +43,14 @@ def verify_audio(folder):
 
 
 book = {"id": "book-1", "media": {
-    "metadata": {"title": "Test Book", "authorName": "Author"},
+    "duration": 27240.0,
+    "metadata": {"title": "Test Book", "authorName": "Author", "narrators": ["Sam Lee"],
+                 "series": [{"name": "The Tidal Archives", "sequence": "2"}],
+                 "description": "<p>At low tide, a door appears in the harbour wall. Behind it, "
+                                "Mara finds a library of maps for islands that no longer exist.</p>"
+                                "<p>One map bears her father’s handwriting &amp; tomorrow’s date. "
+                                "With the tide already turning, she must decide which route to trust "
+                                "before the harbour closes over the door again.</p>"},
     "audioFiles": [{"index": n, "ino": str(n), "metadata": {"filename": f"{n}.mp3", "size": len(data)}}
                    for n, data in enumerate(parts, 1)]}}
 
@@ -98,6 +105,9 @@ class Server(BaseHTTPRequestHandler):
             return self.send({}, 401)
         if self.path == "/api/v1/libraries":
             return self.send([{"id": 7, "name": "Library"}])
+        if self.path == "/api/v1/books/31":
+            return self.send({"id": 31, "description": "A journey at sea.",
+                              "seriesName": "The Tidal Archives", "seriesIndex": "2"})
         if self.path == "/api/v1/audiobooks/31/manifest":
             return self.send({"book": {"id": 31, "title": "Test Book", "authors": ["Author"]},
                               "assets": [{"fileId": 9, "format": "m4b", "sizeBytes": None},
@@ -194,6 +204,10 @@ run("select;select;wheel 2;select;wait 1200;shot pairing;dark;wait 400;light;wai
     "shot awake;back;wait 300;shot cancelled;", data="pairing-data")
 pairing = Path("shots/pairing.ppm").read_bytes()
 assert pairing.count(b"\xff\xff\xff") > 8000, "Pairing QR was not displayed"
+pixels = pairing.split(b"\n", 3)[3]
+for x in (233, 271, 309, 363, 401, 439):
+    assert any(bytes.fromhex("ffc47e") in pixels[(480*y+x-15)*3:(480*y+x+15)*3]
+               for y in range(105, 169)), "Missing pairing digit"
 assert Path("shots/awake.ppm").read_bytes() == pairing, "Pairing changed on wake"
 assert Path("shots/cancelled.ppm").read_bytes() != pairing, "Back did not close pairing"
 
@@ -256,9 +270,12 @@ for entry, payload in zip(book["media"]["audioFiles"], parts):
     entry["metadata"]["size"] = len(payload)
 hits.clear()
 run(browse + "next;wait 350;shot jump;previous;wheel 2;wait 55;shot glide;wait 295;shot list;wheel -2;select;" +
-    "wait 350;shot details;select;" +
+    "wait 350;shot details;wheel 1;wait 150;shot description;wheel 2;wait 150;shot scroll;"
+    "wheel -3;wait 150;shot overview;wheel 1;select;" +
     "wait 300;wheel 1;select;wait 300;select;wait 250;play;wait 1100;shot queue;wait 2500;",
     files="parallel")
+assert Path("shots/details.ppm").read_bytes() == Path("shots/overview.ppm").read_bytes()
+assert Path("shots/description.ppm").read_bytes() != Path("shots/scroll.ppm").read_bytes()
 # Compare only the artwork band, excluding the immediately updated title and position.
 def covers(frame):
     pixels = Path("shots", frame + ".ppm").read_bytes().split(b"\n", 3)[3]
@@ -321,7 +338,9 @@ assert not any(Path("api/account-v2").read_bytes())
 assert next(Path("files/sd").rglob("Test Book")).parent.name == "Author"
 hits.clear()
 orbit = "select;wheel 1;select;select;" + address + type_text("a") + "wait 500;"
-run(orbit + save, data="default-storage")
+run(orbit + browse + "select;wait 350;shot orbit-book;wheel 1;wait 150;shot orbit-text;select;",
+    data="default-storage")
+assert Path("shots/orbit-book.ppm").read_bytes() != Path("shots/orbit-text.ppm").read_bytes()
 assert hits == ["m4b", "mp3"], hits
 assert next(Path("files/internal").rglob("*.m4b")).parent.name == "Test Book"
 hits.clear()
@@ -335,6 +354,7 @@ assert str(ID3(collision / "0000000002.mp3")["TPE1"]) == "Author"
 run(save, data="orbit")
 assert hits == ["m4b", "mp3"], hits
 png = runpy.run_path("/sdk/y2app")["png"]
+Path("pictures/description.png").write_bytes(png(Path("shots/description.ppm").read_bytes()))
 for name in ("details", "list", "queue", "failures", "stopped"):
     raw = Path("shots", name + ".ppm").read_bytes()
     assert raw.startswith(b"P6\n480 360\n255\n")

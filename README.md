@@ -78,8 +78,9 @@ The choice applies to the saved account. There is no automatic downgrade or redi
    groups on the Y2, reading left to right across each row. Ignore case and separators.
    If they differ or your browser cannot show the fingerprint, close the tab and sign in
    on the player instead. Never install a certificate or profile for pairing.
-3. Choose username and password or API key. Enter the six-digit pairing code, the
-   server address including any reverse proxy path, and credentials. Tap **Connect player**.
+3. Choose username and password or API key. The Y2 displays the code in two groups of three.
+   Enter all six digits without spaces, then enter your server address (including any reverse
+   proxy path) and credentials. Tap **Connect player**.
    Check the Y2 for the login result.
 
 **You have 15 minutes to pair.** The screen can turn off while you fill in the form.
@@ -104,7 +105,12 @@ shows only the character count. Use phone setup for characters outside the keybo
    Use **Next** and **Previous** to jump five positions. Turn back one step from the first cover
    for **Search** or **Clear search**. Page controls follow the last book.
    The app shows up to 128 libraries, 50 books per page and up to 50 Audiobookshelf search results. BookOrbit searches support paging.
-2. Press **Select** to see book details. Press **Select** again to add the book to the queue,
+   Audiobookshelf covers show listening time and narrator when available. Download status
+   takes the narrator’s place while browsing.
+2. Press **Select** to see book details, including audio format, file count, destination
+   and total audio size when known. The overview shows the first series and book number
+   when available. Turn the wheel forward to [read the description](docs/store/description.png), then scroll back up
+   to the overview. Press **Select** from either view to add the book to the queue,
    or **Back** to return to the covers. Continue browsing while the app downloads one
    book at a time. It can hold 64 queue entries and makes room by dropping completed history.
 3. Press **Play** in the cover browser or details, hold **Select** in the browser, or choose
