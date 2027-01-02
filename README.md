@@ -12,7 +12,7 @@ storage or an SD card.
 
 | Browse | Book details | Download queue |
 | --- | --- | --- |
-| ![Book list with cover and fallback](docs/store/list.png) | ![Book and destination](docs/store/details.png) | ![Downloading and waiting books](docs/store/queue.png) |
+| ![Cover Flow browser](docs/store/list.png) | ![Book and destination](docs/store/details.png) | ![Downloading and waiting books](docs/store/queue.png) |
 
 These simulator previews use synthetic books. The [C app](store/) is the only maintained version.
 Check Reborn before downloading titles you already have.
@@ -29,7 +29,7 @@ library read and download permissions.
 - **BookOrbit** has been tested in the simulator with synthetic responses. Testing on a physical Y2 with a live BookOrbit server is still pending.
 
 **Upgrading from beta.5 or earlier?** The new app ID gives Audiobook Sync its own
-login and music folder. Sign in again and choose storage. Existing books stay under
+login and music folder. Sign in again and check **Save books to**. Existing books stay under
 `App Music/audiobookshelf-sync`. The new app cannot move or detect them. Check Reborn
 before downloading the same book again. Use the old app to forget its account if needed.
 
@@ -48,7 +48,7 @@ before downloading the same book again. Use the old app to forget its account if
 3. On Home, hold **Back** to open the app drawer.
    Choose **Audiobook Sync → Install**. A manual installation notice is expected.
    Check the requested permissions are **network** and **music**.
-4. Open the app. Choose **Save books to**, check free space and select your destination.
+4. Downloads default to internal storage. Use **Save books to** on Home to check free space or choose the SD card.
    The player remembers this choice. You can change it when downloads have stopped.
 
 | Home | Sign in | Storage |
@@ -71,6 +71,8 @@ The choice applies to the saved account. There is no automatic downgrade or redi
 
 1. Connect both devices to a trusted private Wi-Fi network. Select the service and choose **Connect with phone**.
    Scan the QR code on your Y2 or enter the displayed HTTPS address, including its port.
+   If your scanner opens the pairing address over HTTP, the player redirects it to HTTPS.
+   The sign-in form is only available over HTTPS.
 2. The player creates a new self-signed certificate each time. Expect a browser warning.
    **Before entering credentials**, compare the certificate’s SHA-256 fingerprint with all four
    groups on the Y2, reading left to right across each row. Ignore case and separators.
@@ -98,11 +100,14 @@ shows only the character count. Use phone setup for characters outside the keybo
 
 ## Download and listen
 
-1. Choose **Browse libraries**, open a library, then search or browse by title.
+1. Choose **Browse libraries**, open a library, then turn the wheel to browse covers.
+   Use **Next** and **Previous** to jump five positions. Turn back one step from the first cover
+   for **Search** or **Clear search**. Page controls follow the last book.
    The app shows up to 128 libraries, 50 books per page and up to 50 Audiobookshelf search results. BookOrbit searches support paging.
-2. Open a book and choose **Add to queue**. Continue browsing while the app downloads one
+2. Press **Select** to see book details. Press **Select** again to add the book to the queue,
+   or **Back** to return to the covers. Continue browsing while the app downloads one
    book at a time. It can hold 64 queue entries and makes room by dropping completed history.
-3. Press **Play** in the book list or details, hold **Select** in the list, or choose
+3. Press **Play** in the cover browser or details, hold **Select** in the browser, or choose
    **Download queue** on Home. The queue opens on the active book.
 4. Leave the app open while downloading. The screen can go dark. Back on Home opens the
    queue while work is pending. Holding Back exits the app and clears the in-memory queue.
@@ -157,10 +162,10 @@ cached audio. **Forget account** clears all cached audio.
 Reborn can show completed chapters while the rest of the book is downloading.
 Missing or invalid covers do not block audio downloads.
 
-Covers appear in the book list, book details and download queue. The app requests a 384-pixel
+Covers appear in the cover browser, book details and download queue. The app requests a 384-pixel
 JPEG from Audiobookshelf or the audio cover from BookOrbit. JPEG and PNG covers
 up to 4 MiB are saved beside the audio for Reborn. To repair a missing cover on an older
-download, reopen the app with an empty queue, select the same storage and open the book’s
+download, reopen the app with an empty queue, check the saved destination and open the book’s
 details while online. Existing audio stays in place.
 
 ### MP3 titles and artwork

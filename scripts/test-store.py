@@ -116,7 +116,12 @@ class Server(BaseHTTPRequestHandler):
             hits.append("search")
             return self.send({"book": [{"libraryItem": book}]})
         if self.path.startswith("/api/libraries/lib/items?"):
-            return self.send({"results": [book, other], "total": 2})
+            items = [book, other]
+            if concurrent:
+                items += [dict(book, id=f"preview-{i}") for i in range(4)]
+            return self.send({"results": items, "total": len(items)})
+        if self.path.startswith("/api/items/preview-"):
+            return self.send(cover)
         if self.path == "/api/items/book-1/cover?format=jpeg&width=384":
             return self.send(cover)
         if self.path == "/api/items/book-2/cover?format=jpeg&width=384":
@@ -200,7 +205,9 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 address = type_text(f"127.0.0.1:{server.server_port}")
 sign_in = "select;select;select;" + address + type_text("a") + type_text("b") + "wait 500;"
 choose = "wheel 1;select;wait 300;wheel 1;select;wait 300;wheel -1;"
-save = "select;wait 350;select;wait 350;wheel 1;select;wait 350;wheel 1;select;"
+browse = "select;wait 350;select;wait 350;"
+add = "select;wait 350;select;"
+save = browse + add
 # Cancel is the default. Private HTTP requires a deliberate second choice.
 run("select;select;wheel 1;select;" + type_text("192.168.1.20:13378") + type_text("a") +
     "wait 300;shot warning;select;wait 300;shot declined;", data="http")
@@ -237,7 +244,7 @@ for folder, dest in [(source, "repaired"), ("repaired", "again"),
     assert verify_audio(dest) == 2
 # Simulate a previous download with no sidecar. Opening details repairs it without audio traffic.
 next(Path("files/sd").rglob("cover.png")).rename("previous-cover.png")
-run(save.replace("wheel 1;select;", "select;" + type_text("a") + "wait 350;wheel 1;select;", 1))
+run(browse + "wheel -1;select;" + type_text("a") + "wait 350;" + add)
 assert hits == ["refresh", 1, 2, 2, 2, "search"], hits
 run("select;select;wheel 1;select;" + address + type_text("a"), data="api")
 assert b"127.0.0.1" in Path("api/account-v2").read_bytes()
@@ -248,9 +255,18 @@ parts = [frame.ljust(1572864, b"a"), frame.ljust(2621440, b"b")]
 for entry, payload in zip(book["media"]["audioFiles"], parts):
     entry["metadata"]["size"] = len(payload)
 hits.clear()
-run(save.replace("wheel 1;select;wait 350;", "shot list;wheel 1;select;wait 350;shot details;") +
-    "wait 300;wheel 1;select;wait 300;wheel 1;select;wait 250;play;wait 1100;shot queue;wait 2500;",
+run(browse + "next;wait 350;shot jump;previous;wheel 2;wait 55;shot glide;wait 295;shot list;wheel -2;select;" +
+    "wait 350;shot details;select;" +
+    "wait 300;wheel 1;select;wait 300;select;wait 250;play;wait 1100;shot queue;wait 2500;",
     files="parallel")
+# Compare only the artwork band, excluding the immediately updated title and position.
+def covers(frame):
+    pixels = Path("shots", frame + ".ppm").read_bytes().split(b"\n", 3)[3]
+    return pixels[52 * 480 * 3:208 * 480 * 3]
+
+
+assert covers("glide") != covers("list"), "Wheel movement skipped the glide"
+assert Path("shots/jump.ppm").read_bytes() != Path("shots/list.ppm").read_bytes()
 # First part saved, second part waiting for data. 1.5 of 4 MiB fills 165 of 440 pixels.
 bar = Path("shots/queue.ppm").read_bytes().split(b"\n", 3)[3]
 start = ((56 + 73) * 480 + 20) * 3
@@ -305,6 +321,10 @@ assert not any(Path("api/account-v2").read_bytes())
 assert next(Path("files/sd").rglob("Test Book")).parent.name == "Author"
 hits.clear()
 orbit = "select;wheel 1;select;select;" + address + type_text("a") + "wait 500;"
+run(orbit + save, data="default-storage")
+assert hits == ["m4b", "mp3"], hits
+assert next(Path("files/internal").rglob("*.m4b")).parent.name == "Test Book"
+hits.clear()
 run(orbit + choose + save + "dark;wait 1100;light;", data="orbit")
 assert hits == ["m4b", "mp3"], hits
 assert b"bookorbit" in Path("orbit/account-v2").read_bytes()

@@ -26,20 +26,23 @@ Keep server addresses, credentials and real library data out of public screensho
       player and confirm sign-in succeeded.
 - [ ] In separate sessions, check that Back cancels setup and that the original 15-minute
       deadline still applies after waking. Confirm the old form no longer works.
-- [ ] Choose internal storage, browse and search, download a book and exit.
+- [ ] On a fresh install, browse covers, turn back from the first cover to search,
+      then download a book to internal storage without a destination prompt and exit.
+      Check that covers glide smoothly in both directions during a download. Reverse the wheel
+      quickly and press Select mid-glide. Confirm the book matches the displayed title.
       Check Reborn discovers it under Audiobooks and plays it with Wi-Fi off.
 - [ ] Download an MP3 book with an incorrect source album and check its book title,
       author, chapter order and embedded artwork in Reborn. Include a part over 8 MiB.
       Reopen it and confirm the new tags do not trigger another download.
 - [ ] Choose the SD card and download a multipart book. Check the free space display.
       Browse another library while it downloads. Check artwork and the missing-cover
-      fallback in the book list, details and queue. Verify the cover in Reborn after scanning.
+      fallback in the cover browser, details and queue. Verify the cover in Reborn after scanning.
       Add a second book, open the queue with Play, and remove the waiting entry.
       Check that the book percentage carries over between parts, the part counter
       advances and a time estimate appears during a longer transfer.
       Let the display sleep and wake it again. Press Play to leave the queue without
       stopping, then reopen it and press Back to stop the active book.
-- [ ] Reopen and download the same title. Confirm completed parts are skipped and
+- [ ] Reopen, confirm **Save books to** still shows SD card and download the same title. Confirm completed parts are skipped and
       their sizes count toward the whole-book progress bar.
       Verify chapter order, playback and position after reopening in Reborn.
 - [ ] Exit before removing the card. Reopen without the card and check the error.

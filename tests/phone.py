@@ -31,6 +31,23 @@ for mode in ("password", "key", "limit", "cancel", "expire"):
             return result.status
 
         if mode not in ("cancel", "expire"):
+            conn = http.client.HTTPConnection(host, timeout=5)
+            conn.request("GET", "/")
+            redirect = conn.getresponse()
+            assert redirect.status == 302 and redirect.getheader("Location") == f"https://{host}/"
+            assert redirect.getheader("Cache-Control") == "no-store" and not redirect.read()
+            conn.close()
+            for method, authority in (("GET", "foreign.example"), ("POST", host)):
+                conn = http.client.HTTPConnection(host, timeout=5)
+                conn.request(method, "/", headers={"Host": authority})
+                try:
+                    conn.getresponse()
+                except (http.client.RemoteDisconnected, ConnectionResetError):
+                    pass
+                else:
+                    raise AssertionError("Unexpected plaintext response")
+                finally:
+                    conn.close()
             assert request() == 200
             data = dict(pin=pin, method=mode, server="https://books.example.test/proxy")
             if mode == "key":
